@@ -8,11 +8,16 @@ import com.mridnal.learntrack.exception.EntityNotFoundException;
 import com.mridnal.learntrack.exception.InvalidParamException;
 import com.mridnal.learntrack.util.IdGenerator;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
 public class EnrollmentService {
     
     public void enrollStudent(int studentId, int courseId){
+
+        // Check if the IDs are invalid
+        if (studentId <= 0 || courseId <= 0) {
+            throw new InvalidParamException("Student ID and Course ID must be positive integers.");
+        }
 
         // Check if the student is already enrolled
         for (Enrollment e : InMemoryStore.getEnrollments()) {
@@ -24,25 +29,24 @@ public class EnrollmentService {
         }
 
         Enrollment enrollment = new Enrollment(
-            IdGenerator.getNextEnrollmentId(),
             studentId,
             courseId,
-            new Date(),
+            LocalDateTime.now(),
             EnrollmentStatus.ACTIVE
         );
         
         InMemoryStore.addEnrollment(enrollment);
-        System.out.println("Student enrolled successfully!");
+        InMemoryStore.logger.info("Student enrolled successfully!");
     }
 
     public void displayAllEnrollmentsInCourse(int courseId) {
 
         final CourseService courseService = new CourseService();
         final StudentService studentService = new StudentService();
+        int enrollmentCount = 0;
 
         try {
             Course course = courseService.getCourseById(courseId);
-            int enrollmentCount = 0;
             System.out.println("Course: " + course.getCourseName());
             for (Enrollment enrollment : InMemoryStore.getEnrollments()) {
                 Student student = studentService.getStudentDetailsById(enrollment.getStudentId());
@@ -51,21 +55,21 @@ public class EnrollmentService {
                     System.out.println(student.getId() + " : " + student.getFirstName() + " " + student.getLastName());
                 }
                 if(enrollmentCount == 0){
-                    System.out.println("There are no enrollments for the " + course.getCourseName() + " course.");
+                    InMemoryStore.logger.info("There are no enrollments for the " + course.getCourseName() + " course.");
                 }
             }
         } catch (EntityNotFoundException e) {
-            System.out.println("Enrollment with Course ID " + courseId + " has an invalid reference: " + e.getMessage());
+            throw new EntityNotFoundException("Enrollment with Course ID " + courseId + " has an invalid reference: " + e.getMessage());
         }
     }
 
     public void displayAllStudentEnrolledCourses(int studentId) {
         final CourseService courseService = new CourseService();
         final StudentService studentService = new StudentService();
+        int enrollmentCount = 0;
 
         try {
             Student student = studentService.getStudentDetailsById(studentId);
-            int enrollmentCount = 0;
             System.out.println("Student Name: " + student.getFullName());
             for (Enrollment enrollment : InMemoryStore.getEnrollments()) {
                 Course course = courseService.getCourseById(enrollment.getCourseId());
@@ -74,11 +78,11 @@ public class EnrollmentService {
                     System.out.println(course.getId() + " : " + course.getCourseName());
                 }
                 if(enrollmentCount == 0){
-                    System.out.println("There are no enrollments for the student " + student.getFullName() + ".");
+                    InMemoryStore.logger.info("There are no enrollments for the student " + student.getFullName() + ".");
                 }
             }
         } catch (EntityNotFoundException e) {
-            System.out.println("Invalid Reference: " + e.getMessage());
+            throw new EntityNotFoundException("Invalid Reference: " + e.getMessage());
         }
     }
 

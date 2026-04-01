@@ -10,7 +10,11 @@ public class CourseService {
     public void registerCourse(String courseName, String description, int durationInWeeks) {
         
         if(!InputValidator.isValidCourseName(courseName)) {
-            throw new IllegalArgumentException("Course name cannot be empty.");
+            throw new InvalidParamException("Course name cannot be empty.");
+        }
+
+        if(!InputValidator.isValidDuration(durationInWeeks)){
+            throw new InvalidParamException("Course duration should be within the range [1,52].");
         }
 
         for (Course c : InMemoryStore.getCourses()) {
@@ -27,15 +31,18 @@ public class CourseService {
         );
 
         InMemoryStore.addCourse(course);
-        System.out.println("Course registered successfully!");
+        InMemoryStore.logger.info("Course registered successfully!");
     }
 
     public void displayAllCourses() {
         if(InMemoryStore.getCourses().isEmpty()){
-            System.out.println("No courses available.");
+            InMemoryStore.logger.info("No courses available.");
             return;
         }
-        
+        printCourseDetails();
+    }
+
+    private void printCourseDetails(){
         for (Course course : InMemoryStore.getCourses()) {
             System.out.println("---------------------------");
             System.out.println("Course ID: " + course.getId());
@@ -70,14 +77,14 @@ public class CourseService {
     public void updateCourseStatus(String courseName, boolean active) {
         Course course = getCourseByName(courseName);
         course.setActive(active);
-        System.out.println(("Course status updated successfully!"));
+        InMemoryStore.logger.info("Course status updated successfully!");
     }
 
     public void updateCourseDetails(String courseName, String description, int durationInWeeks) {
         Course course = getCourseByName(courseName);
         course.setDescription(description);
         course.setDurationInWeeks(durationInWeeks);
-        System.out.println("Course details updated successfully!");
+        InMemoryStore.logger.info("Course details updated successfully!");
     }
     
 }

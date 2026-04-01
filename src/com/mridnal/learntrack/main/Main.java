@@ -3,24 +3,22 @@
 import java.util.Scanner;
 
 import com.mridnal.learntrack.enums.EnrollmentStatus;
-import com.mridnal.learntrack.exception.EntityNotFoundException;
 import com.mridnal.learntrack.exception.InvalidParamException;
 import com.mridnal.learntrack.service.CourseService;
 import com.mridnal.learntrack.service.EnrollmentService;
+import com.mridnal.learntrack.service.InMemoryStore;
 import com.mridnal.learntrack.service.StudentService;
 
  public class Main {
     //Scanner object to read input from console.
-    static final Scanner sc = new Scanner(System.in);
+    private static final Scanner sc = new Scanner(System.in);
 
     // Initialize services
-    static final CourseService courseService = new CourseService();
-    static final StudentService studentService = new StudentService();
-    static final EnrollmentService enrollmentService = new EnrollmentService();
+    private static final CourseService courseService = new CourseService();
+    private static final StudentService studentService = new StudentService();
+    private static final EnrollmentService enrollmentService = new EnrollmentService();
 
     public static void main(String [] args){
-
-        seedTestData(); // Comment line 25 to exclude the testing data.
 
         while(true){
             showMainMenu();
@@ -40,7 +38,6 @@ import com.mridnal.learntrack.service.StudentService;
                 case 4:
                     System.out.println("Exiting LearnTrack. Goodbye!");
                     System.exit(0);
-                    break;
                 default:
                     System.out.println("Invalid choice. Please try again.");
             }
@@ -111,7 +108,7 @@ import com.mridnal.learntrack.service.StudentService;
         }
     }
 
-    public static void ShowAllStudentEnrolledCourses(){
+    public static void showAllStudentEnrolledCourses(){
         System.out.print("Enter student ID: ");
         int studentId = sc.nextInt();
         sc.nextLine();
@@ -142,12 +139,12 @@ import com.mridnal.learntrack.service.StudentService;
                     showStudentDetailsByEmail();
                     break;
                 case 4:
-                    ShowAllStudentEnrolledCourses();
-                    return; // Back to main menu
+                    showAllStudentEnrolledCourses();
+                    break;
                 case 5:
                     return;
                 default:
-                    System.out.println("Invalid choice. Please try again.");
+                    InMemoryStore.logger.info("Invalid choice. Please try again.");
             }
         }
     }
@@ -173,11 +170,11 @@ import com.mridnal.learntrack.service.StudentService;
 
         try {
             courseService.registerCourse(courseName, description, duration);
-            System.out.println("Press any key to continue...");
-            sc.nextLine();
         } catch (Exception e) {
-            System.out.println(e.getMessage());
+            InMemoryStore.logger.info(e.getMessage());
         }
+        System.out.println("Press any key to continue...");
+        sc.nextLine();
     }
 
     public static void displayAllCourses() {
@@ -325,29 +322,5 @@ import com.mridnal.learntrack.service.StudentService;
             }
         }
     }
-
-    /**
-     * Pre-populates the system with testing data.
-     */
-    private static void seedTestData() {
-        System.out.println(">>> System: Initializing Test Data...");
-        try {
-            // 1. Register required courses
-            courseService.registerCourse("Java", "Core Java and OOP Principles", 8);
-            courseService.registerCourse("Spring Boot", "Building Enterprise Microservices", 12);
-            courseService.registerCourse("Node JS", "Asynchronous Backend JavaScript", 10);
-
-            // 2. Add some test students
-            studentService.addStudent("John", "Doe", "john.doe@example.com");
-            studentService.addStudent("Jane", "Smith", "jane.smith@example.com");
-
-            // 3. Perform a test enrollment (Student 1 in Course 1)
-            enrollmentService.enrollStudent(1, 1);
-
-            System.out.println(">>> System: 3 Courses, 2 Students, and 1 Enrollment created.");
-            System.out.println("-------------------------------------------------------");
-        } catch (Exception e) {
-            System.out.println(">>> System: Warning - Test data seeding failed: " + e.getMessage());
-        }
-    }
 }
+

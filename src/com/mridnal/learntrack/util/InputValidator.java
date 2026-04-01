@@ -1,9 +1,12 @@
 package com.mridnal.learntrack.util;
 
 public class InputValidator {
-    
+
     public static boolean isValidEmail(String email) {
-        String emailRegex = "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$";
+        if (email == null) return false;
+        // Matches most real-world emails while enforcing no consecutive dots
+        String emailRegex = "^[a-zA-Z0-9_+&*-]+(?:\\.[a-zA-Z0-9_+&*-]+)*@" +
+                "(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,7}$";
         return email.matches(emailRegex);
     }
 
@@ -16,6 +19,6 @@ public class InputValidator {
     }
 
     public static boolean isValidDuration(int durationInWeeks) {
-        return durationInWeeks > 0;
+        return durationInWeeks > 0 && durationInWeeks <= 52;
     }
 }

@@ -6,8 +6,11 @@ import com.mridnal.learntrack.entity.Student;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 
 public class InMemoryStore {
+
+    public static final Logger logger = Logger.getLogger(Logger.GLOBAL_LOGGER_NAME);
 
     public static final List<Student> studentList = new ArrayList<>();
     public static final List<Course> courseList = new ArrayList<>();

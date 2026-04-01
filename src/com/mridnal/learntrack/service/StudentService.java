@@ -6,6 +6,8 @@ import com.mridnal.learntrack.exception.InvalidParamException;
 import com.mridnal.learntrack.util.IdGenerator;
 import com.mridnal.learntrack.util.InputValidator;
 
+import java.util.List;
+
 public class StudentService {
 
     public void addStudent(String firstName, String lastName, String email){
@@ -34,18 +36,18 @@ public class StudentService {
             email
         );
         InMemoryStore.addStudent(student);
-        System.out.println("Student added successfully!");
+        InMemoryStore.logger.info("Student added successfully!");
     }
 
-    public void getAllStudents() {
-        if(InMemoryStore.getStudents().isEmpty()){
-            System.out.println("No students found.");
-            return;
+    public List<Student> getAllStudents() {
+        List<Student> students = InMemoryStore.getStudents();
+
+        if (students.isEmpty()) {
+            InMemoryStore.logger.info("No students found.");
+            return students;
         }
-        
-        for (Student student : InMemoryStore.getStudents()) {
-            student.displayDetails();
-        }
+
+        return students;
     }
 
     public Student getStudentDetailsById(int studentId){

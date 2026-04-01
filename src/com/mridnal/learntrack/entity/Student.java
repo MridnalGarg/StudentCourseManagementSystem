@@ -12,7 +12,6 @@ public class Student extends Person {
     public Student(int id, String firstName, String lastName, String email) {
         super(firstName, lastName, email);
         this.id = id;
-        this.batch = batch;
         this.active = true;
     }
 

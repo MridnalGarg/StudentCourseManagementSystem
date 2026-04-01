@@ -6,6 +6,7 @@ public class Person {
     private String email;
 
     public Person() {
+        super();
     }
 
     public Person(String firstName, String lastName, String email) {
@@ -47,7 +48,13 @@ public class Person {
         this.email = email;
     }
 
-    public String getFullName(){
+    public String getFullName() {
+        if (this.firstName == null && this.lastName == null) {
+            return "";
+        }
+        if (this.firstName == null) return this.lastName;
+        if (this.lastName == null) return this.firstName;
+
         return this.firstName + " " + this.lastName;
     }
 }

@@ -1,21 +1,22 @@
 package com.mridnal.learntrack.entity;
 
-import java.util.Date;
+import java.time.LocalDateTime;
 
+import com.mridnal.learntrack.util.IdGenerator;
 import com.mridnal.learntrack.enums.EnrollmentStatus;
 
 public class Enrollment {
     private int id;
     private int studentId;
     private int courseId;
-    private Date enrollmentDate;
+    private LocalDateTime enrollmentDate;
     private EnrollmentStatus status;
 
     public Enrollment() {
     }
 
-    public Enrollment(int id, int studentId, int courseId, Date enrollmentDate, EnrollmentStatus status) {
-        this.id = id;
+    public Enrollment(int studentId, int courseId, LocalDateTime enrollmentDate, EnrollmentStatus status) {
+        this.id = IdGenerator.getNextEnrollmentId();
         this.studentId = studentId;
         this.courseId = courseId;
         this.enrollmentDate = enrollmentDate;
@@ -43,11 +44,11 @@ public class Enrollment {
         this.courseId = courseId;
     }
 
-    public Date getEnrollmentDate() {
+    public LocalDateTime getEnrollmentDate() {
         return enrollmentDate;
     }
 
-    public void setEnrollmentDate(Date enrollmentDate) {
+    public void setEnrollmentDate(LocalDateTime enrollmentDate) {
         this.enrollmentDate = enrollmentDate;
     }
 
